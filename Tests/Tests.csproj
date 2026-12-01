@@ -27,7 +27,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\AdventOfCode3000\AdventOfCode3000.csproj" />
+      <ProjectReference Include="..\AdventOfCode2026\AdventOfCode2026.csproj" />
     </ItemGroup>
 
 </Project>

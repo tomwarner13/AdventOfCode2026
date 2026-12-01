@@ -1,7 +1,7 @@
 ﻿namespace Tests.Day6Tests;
 
-using AdventOfCode3000.Day6;
-using AdventOfCode3000.Util;
+using AdventOfCode2026.Day6;
+using AdventOfCode2026.Util;
 
 public class Day6Tests
 {
