@@ -13,7 +13,7 @@ using AdventOfCode2026.Day8;
 using AdventOfCode2026.Day9;
 using AdventOfCode2026.Util;
 
-var problems = new Day1Problems();
+var problems = new Day2Problems();
 DoAllProblems(problems);
 return;
 
