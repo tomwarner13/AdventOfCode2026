@@ -29,7 +29,7 @@ public abstract class Problems
     return _testInputLines;
   }
 
-  private string FullInputFilePath => $"Day{Day}/D{Day}.txt";
+  private string FullInputFilePath => $"Day{Day}{Path.DirectorySeparatorChar}D{Day}.txt";
   
   private string[] _fullInputLines = [];
 

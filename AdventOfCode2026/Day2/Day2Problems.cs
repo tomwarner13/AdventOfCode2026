@@ -16,12 +16,15 @@ public class Day2Problems : Problems
 
     foreach (var nextDest in program)
     {
-      while (Waypoints[_currentWaypoint] != nextDest)
+      do
       {
         distanceTraveled++;
         MoveOneWaypoint();
-      }
+      } while (Waypoints[_currentWaypoint] != nextDest);
     }
+
+    //reset since we're using the same class again
+    _currentWaypoint = 0;
     
     return distanceTraveled.ToString();
   }
