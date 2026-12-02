@@ -13,9 +13,27 @@ public class Day2Tests
     _problems = new();
   }
   
+  //roygbv but your first MoveNext() gives the second waypoint
   [Test]
-  public void IsProblemClass()
+  public void MoveOneWaypoint_MovesCorrectly()
   {
-    Assert.That(_problems, Is.AssignableTo<Problems>());
+    Assert.That(_problems.MoveOneWaypoint(), Is.EqualTo('o'));
+    Assert.That(_problems.MoveOneWaypoint(), Is.EqualTo('y'));
+    Assert.That(_problems.MoveOneWaypoint(), Is.EqualTo('g'));
+    Assert.That(_problems.MoveOneWaypoint(), Is.EqualTo('b'));
+    Assert.That(_problems.MoveOneWaypoint(), Is.EqualTo('v'));
+    Assert.That(_problems.MoveOneWaypoint(), Is.EqualTo('r'));
+    Assert.That(_problems.MoveOneWaypoint(), Is.EqualTo('o'));
+    Assert.That(_problems.MoveOneWaypoint(), Is.EqualTo('y'));
+    Assert.That(_problems.MoveOneWaypoint(), Is.EqualTo('g'));
+    Assert.That(_problems.MoveOneWaypoint(), Is.EqualTo('b'));
+    Assert.That(_problems.MoveOneWaypoint(), Is.EqualTo('v')); 
+    Assert.That(_problems.MoveOneWaypoint(), Is.EqualTo('r'));
+    Assert.That(_problems.MoveOneWaypoint(), Is.EqualTo('o'));
+    Assert.That(_problems.MoveOneWaypoint(), Is.EqualTo('y'));
+    Assert.That(_problems.MoveOneWaypoint(), Is.EqualTo('g'));
+    Assert.That(_problems.MoveOneWaypoint(), Is.EqualTo('b'));
+    Assert.That(_problems.MoveOneWaypoint(), Is.EqualTo('v'));
+    Assert.That(_problems.MoveOneWaypoint(), Is.EqualTo('r')); 
   }
 }

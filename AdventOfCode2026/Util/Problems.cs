@@ -1,7 +1,6 @@
 ﻿namespace AdventOfCode2026.Util;
 
 using System.Diagnostics;
-using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Caching.Memory;
 
 public abstract class Problems
@@ -30,7 +29,7 @@ public abstract class Problems
     return _testInputLines;
   }
 
-  private string FullInputFilePath => $"Day{Day}\\D{Day}.txt";
+  private string FullInputFilePath => $"Day{Day}/D{Day}.txt";
   
   private string[] _fullInputLines = [];
 
