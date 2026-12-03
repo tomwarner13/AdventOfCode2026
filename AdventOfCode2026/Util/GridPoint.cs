@@ -1,16 +1,10 @@
 ﻿namespace AdventOfCode2026.Util;
 
-public struct GridPoint : IEquatable<GridPoint>, IComparable<GridPoint>
+public struct GridPoint(int x, int y) : IEquatable<GridPoint>, IComparable<GridPoint>
 {
-  public int X;
-  public int Y;
+  public int X = x;
+  public int Y = y;
 
-  public GridPoint(int x, int y)
-  {
-    X = x;
-    Y = y;
-  }
-  
   /// <summary>
   /// Checks that the point is >= (0,0) and lt (bounds)
   /// </summary>
