@@ -24,9 +24,9 @@ public class CollectionUtils
     if(maxCombinationSize == 0) maxCombinationSize = data.Length;
 
     return Enumerable
-      .Range(minCombinationSize, 1 << (maxCombinationSize))
+      .Range(minCombinationSize, 1 << maxCombinationSize)
       .Select(index => data
-        .Where((v, i) => (index & (1 << i)) != 0)
+        .Where((_, i) => (index & (1 << i)) != 0)
         .ToArray());
   }
 }

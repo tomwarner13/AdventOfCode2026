@@ -128,16 +128,16 @@ public struct GridPoint(int x, int y) : IEquatable<GridPoint>, IComparable<GridP
   public static readonly GridPoint DownLeft = new(-1, 1);
   
 
-  public static List<GridPoint> CardinalDirections => new()
-  {
+  public static List<GridPoint> CardinalDirections =>
+  [
     Up,
     Left,
     Down,
     Right
-  };
+  ];
   
-  public static List<GridPoint> ExtendedDirections => new()
-  {
+  public static List<GridPoint> ExtendedDirections =>
+  [
     Up,
     Left,
     Down,
@@ -146,7 +146,7 @@ public struct GridPoint(int x, int y) : IEquatable<GridPoint>, IComparable<GridP
     UpLeft,
     DownRight,
     DownLeft
-  };
+  ];
 
   public static GridPoint GetDirectionPoint(Direction direction) => direction switch
   {

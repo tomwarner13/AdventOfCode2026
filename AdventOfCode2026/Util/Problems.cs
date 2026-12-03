@@ -3,7 +3,7 @@
 using System.Diagnostics;
 using Microsoft.Extensions.Caching.Memory;
 
-public abstract class Problems
+public abstract class Problems : IDisposable
 {
   //TODO refactor to be an array of strings (each can be split to lines on \n) and live in a partial class in its own file
   protected abstract string TestInput { get; }
@@ -143,5 +143,11 @@ public abstract class Problems
     if (!DebugMode && !force) return;
     if(appendNewLine) Console.WriteLine($"[{DateTime.Now:O}] {obj?.ToString() ?? "nUlL"}");
     else Console.Write(obj?.ToString() ?? "nUlL");
+  }
+
+  public void Dispose()
+  {
+    Cache.Dispose();
+    GC.SuppressFinalize(this);
   }
 }

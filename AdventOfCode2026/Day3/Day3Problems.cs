@@ -42,8 +42,8 @@ public class Day3Problems : Problems
     var xBound = input[0].Length;
     var yBound = input.Length;
     for(var x = 0; x < xBound; x++)
-    for(var y = 0; y < yBound; y++)
-      if(input[y][x] == '#') trees.Add(new GridPoint(x, y));
+      for(var y = 0; y < yBound; y++)
+        if(input[y][x] == '#') trees.Add(new GridPoint(x, y));
 
     foreach (var tree in trees)
     {

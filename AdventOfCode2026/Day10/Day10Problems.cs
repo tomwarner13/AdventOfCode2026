@@ -2,7 +2,7 @@
 
 using Util;
 
-public partial class Day10Problems : Problems
+public class Day10Problems : Problems
 {
   protected override int Day => 10;
 
