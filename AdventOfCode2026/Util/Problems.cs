@@ -10,7 +10,6 @@ public abstract class Problems
   
   private string[] _testInputLines = [];
   
-  
   protected readonly MemoryCache Cache = new(new MemoryCacheOptions
   {
     SizeLimit = 1000000,
@@ -101,6 +100,7 @@ public abstract class Problems
   /// <summary>
   /// D for Debug - with no params, just a writeline
   /// </summary>
+  /// <param name="force">always output this call - overrides Debug Mode</param>
   protected void D(bool force = false)
   {
     if (DebugMode && !force) Console.WriteLine();
@@ -111,7 +111,7 @@ public abstract class Problems
   /// </summary>
   /// <param name="expensiveOp"></param>
   /// <param name="appendNewLine"></param>
-  /// <param name="force"></param>
+  /// <param name="force">always output this call - overrides Debug Mode</param>
   protected void Dbe(Func<string> expensiveOp, bool appendNewLine = true, bool force = false)
   {
     if (!DebugMode && !force) return;
@@ -124,7 +124,7 @@ public abstract class Problems
   /// </summary>
   /// <param name="message"></param>
   /// <param name="appendNewLine"></param>
-  /// <param name="force"></param>
+  /// <param name="force">always output this call - overrides Debug Mode</param>
   protected void D(string message, bool appendNewLine = true, bool force = false)
   {
     if (!DebugMode && !force) return;
@@ -137,7 +137,7 @@ public abstract class Problems
   /// </summary>
   /// <param name="obj"></param>
   /// <param name="appendNewLine"></param>
-  /// <param name="force"></param>
+  /// <param name="force">always output this call - overrides Debug Mode</param>
   protected void D(object? obj, bool appendNewLine = true, bool force = false)
   {
     if (!DebugMode && !force) return;
