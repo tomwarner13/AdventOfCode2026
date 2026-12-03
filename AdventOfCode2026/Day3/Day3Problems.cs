@@ -56,6 +56,9 @@ public class Day3Problems : Problems
                && tree.Y + squareSize <= input.Length;
              rotation++)
         {
+          //skip just this case because rotating farther might fit again
+          if (tree.X + squareSize - rotation >= xBound) continue; 
+          
           Dbe(() => $"checking tree {tree} with square size {squareSize} at rotation {rotation}");
           var pointsChecked = new List<GridPoint>
           {
