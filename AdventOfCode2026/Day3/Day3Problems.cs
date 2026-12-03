@@ -49,7 +49,12 @@ public class Day3Problems : Problems
     {
       for (var squareSize = 1; squareSize < xBound; squareSize++)
       {
-        for (var rotation = 0; rotation < squareSize && rotation <= tree.X; rotation++)
+        for (var rotation = 0; 
+             rotation < squareSize 
+               && rotation <= tree.X //exclude most egregious invalid cases from checking
+               && tree.Y + rotation <= input.Length
+               && tree.Y + squareSize <= input.Length;
+             rotation++)
         {
           Dbe(() => $"checking tree {tree} with square size {squareSize} at rotation {rotation}");
           var pointsChecked = new List<GridPoint>
