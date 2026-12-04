@@ -12,9 +12,15 @@ public class Day4Tests
     _problems = new();
   }
 
-  [Test]
-  public void ThrowsNotImplementedException()
+  [TestCase("???????", 1)]
+  [TestCase("???r???", 1)]
+  [TestCase("rgb??????????", 3)]
+  [TestCase("??bg?v??", 4)]
+  [TestCase("o??v???y", 5)]
+  [TestCase("?rv", 2)]
+  [TestCase("rgbrgbrgbr", 3)]
+  public void FindShortestMaskTests(string barcode, int expectedLength)
   {
-    Assert.Throws<NotImplementedException>(() => _problems.Problem1([], true));
+    Assert.That(Day4Problems.FindShortestMask(barcode), Is.EqualTo(expectedLength));
   }
 }

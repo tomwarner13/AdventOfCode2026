@@ -1,6 +1,7 @@
 ﻿// ReSharper disable MemberCanBePrivate.Global
 // ReSharper disable UnusedMember.Global
 // ReSharper disable UnusedParameter.Global
+// ReSharper disable MemberCanBeProtected.Global
 namespace AdventOfCode2026.Util;
 
 using System.Diagnostics;
