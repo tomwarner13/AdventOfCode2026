@@ -22,12 +22,12 @@ public class Day4Problems : Problems
     {
       var testChar = barcode[testPos];
       if(testChar == '?') continue;
+      
       var maskChar = mask[testPos % minMaskLength];
-      if (testChar != maskChar)
-      {
-        if (maskChar == '?') mask[testPos % minMaskLength] = testChar;
-        else return FindShortestMask(barcode, minMaskLength + 1);
-      }
+      if (testChar == maskChar) continue;
+      
+      if (maskChar == '?') mask[testPos % minMaskLength] = testChar;
+      else return FindShortestMask(barcode, minMaskLength + 1);
     }
 
     return minMaskLength;
