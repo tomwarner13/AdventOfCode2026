@@ -1,4 +1,6 @@
-﻿namespace AdventOfCode2026.Util;
+﻿// ReSharper disable UnusedType.Global
+// ReSharper disable UnusedMember.Global
+namespace AdventOfCode2026.Util;
 
 public static class StringUtils
 {

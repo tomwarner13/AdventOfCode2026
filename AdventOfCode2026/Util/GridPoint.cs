@@ -1,4 +1,6 @@
-﻿namespace AdventOfCode2026.Util;
+﻿// ReSharper disable UnusedMember.Global
+// ReSharper disable MemberCanBePrivate.Global
+namespace AdventOfCode2026.Util;
 
 public struct GridPoint(int x, int y) : IEquatable<GridPoint>, IComparable<GridPoint>
 {

@@ -1,4 +1,5 @@
-﻿namespace AdventOfCode2026.Util;
+﻿// ReSharper disable UnusedType.Global
+namespace AdventOfCode2026.Util;
 
 public class MathUtils
 {

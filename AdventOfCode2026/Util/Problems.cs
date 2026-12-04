@@ -1,4 +1,7 @@
-﻿namespace AdventOfCode2026.Util;
+﻿// ReSharper disable MemberCanBePrivate.Global
+// ReSharper disable UnusedMember.Global
+// ReSharper disable UnusedParameter.Global
+namespace AdventOfCode2026.Util;
 
 using System.Diagnostics;
 using Microsoft.Extensions.Caching.Memory;

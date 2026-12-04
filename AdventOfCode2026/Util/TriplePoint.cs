@@ -1,4 +1,6 @@
-﻿namespace AdventOfCode2026.Util;
+﻿// ReSharper disable MemberCanBePrivate.Global
+// ReSharper disable UnusedType.Global
+namespace AdventOfCode2026.Util;
 
 public readonly struct TriplePoint(int x, int y, int z) : IEquatable<TriplePoint>
 {

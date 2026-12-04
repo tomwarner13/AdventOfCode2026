@@ -1,4 +1,7 @@
-﻿namespace AdventOfCode2026.Util;
+﻿// ReSharper disable UnusedType.Global
+// ReSharper disable MemberCanBePrivate.Global
+// ReSharper disable UnusedMember.Global
+namespace AdventOfCode2026.Util;
 
 public readonly struct LongPoint(long x, long y) : IEquatable<LongPoint>
 {
