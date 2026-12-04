@@ -21,7 +21,8 @@ public class Day1Problems : Problems
   }
 
   public override string Problem2(string[] input, bool isTestInput)
-  {    var idsByCount = new Dictionary<int, int>();
+  {    
+    var idsByCount = new Dictionary<int, int>();
     foreach (var id in input.Select(int.Parse))
     {
       if (!idsByCount.TryAdd(id, 1)) idsByCount[id]++;
