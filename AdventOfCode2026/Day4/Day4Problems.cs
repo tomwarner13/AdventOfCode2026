@@ -20,13 +20,9 @@ public class Day4Problems : Problems
 
     for (var testPos = minMaskLength; testPos < barcode.Length; testPos++)
     {
-      var testChar = barcode[testPos];
-      if(testChar == '?') continue;
+      if(barcode[testPos] == '?' || barcode[testPos] == mask[testPos % minMaskLength]) continue;
       
-      var maskChar = mask[testPos % minMaskLength];
-      if (testChar == maskChar) continue;
-      
-      if (maskChar == '?') mask[testPos % minMaskLength] = testChar;
+      if (mask[testPos % minMaskLength] == '?') mask[testPos % minMaskLength] = barcode[testPos];
       else return FindShortestMask(barcode, minMaskLength + 1);
     }
 
