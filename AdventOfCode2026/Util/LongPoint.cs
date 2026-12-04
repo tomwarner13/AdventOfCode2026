@@ -1,16 +1,10 @@
 ﻿namespace AdventOfCode2026.Util;
 
-public struct LongPoint : IEquatable<LongPoint>
+public readonly struct LongPoint(long x, long y) : IEquatable<LongPoint>
 {
-  public readonly long X;
-  public readonly long Y;
+  public readonly long X = x;
+  public readonly long Y = y;
 
-  public LongPoint(long x, long y)
-  {
-    X = x;
-    Y = y;
-  }
-  
   /// <summary>
   /// Checks that the point is >= (0,0) and lt (bounds)
   /// </summary>
@@ -55,12 +49,12 @@ public struct LongPoint : IEquatable<LongPoint>
 
   public static LongPoint operator +(LongPoint a, LongPoint b)
   {
-    return new LongPoint(a.X + b.X, a.Y + b.Y);
+    return new(a.X + b.X, a.Y + b.Y);
   }
 
   public static LongPoint operator -(LongPoint a, LongPoint b)
   {
-    return new LongPoint(a.X - b.X, a.Y - b.Y);
+    return new(a.X - b.X, a.Y - b.Y);
   }
 
   public override string ToString() => $"{X}:{Y}";
@@ -75,16 +69,16 @@ public struct LongPoint : IEquatable<LongPoint>
   public static readonly LongPoint DownLeft = new(-1, 1);
   
 
-  public static List<LongPoint> CardinalDirections => new()
-  {
+  public static List<LongPoint> CardinalDirections =>
+  [
     Up,
     Left,
     Down,
     Right
-  };
+  ];
   
-  public static List<LongPoint> ExtendedDirections => new()
-  {
+  public static List<LongPoint> ExtendedDirections =>
+  [
     Up,
     Left,
     Down,
@@ -93,5 +87,5 @@ public struct LongPoint : IEquatable<LongPoint>
     UpLeft,
     DownRight,
     DownLeft
-  };
+  ];
 }

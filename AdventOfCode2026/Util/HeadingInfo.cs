@@ -1,15 +1,9 @@
 ﻿namespace AdventOfCode2026.Util;
 
-public struct HeadingInfo : IEquatable<HeadingInfo>
+public readonly struct HeadingInfo(Direction direction, GridPoint position) : IEquatable<HeadingInfo>
 {
-  public readonly Direction Direction;
-  public readonly GridPoint Position;
-
-  public HeadingInfo(Direction direction, GridPoint position)
-  {
-    Direction = direction;
-    Position = position;
-  }
+  public readonly Direction Direction = direction;
+  public readonly GridPoint Position = position;
 
   public bool Equals(HeadingInfo other)
   {

@@ -12,7 +12,7 @@ public abstract class Problems : IDisposable
   
   protected readonly MemoryCache Cache = new(new MemoryCacheOptions
   {
-    SizeLimit = 1000000,
+    SizeLimit = 1000000
   });
 
   protected static readonly MemoryCacheEntryOptions DefaultSizeOptions = new()

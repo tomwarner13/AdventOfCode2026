@@ -15,7 +15,7 @@ public class Day3Problems : Problems
     var bounds = new GridPoint(xBound, yBound);
     for(var x = 0; x < xBound; x++)
       for(var y = 0; y < yBound; y++)
-        if(input[y][x] == '#') trees.Add(new GridPoint(x, y));
+        if(input[y][x] == '#') trees.Add(new(x, y));
 
     foreach (var tree in trees)
     {
@@ -24,9 +24,9 @@ public class Day3Problems : Problems
            squareSize++)
       {
         D($"checking tree {tree} with square size {squareSize}");
-        if (!trees.Contains(new GridPoint(tree.X + squareSize, tree.Y))
-            || !trees.Contains(new GridPoint(tree.X, tree.Y + squareSize))
-            || !trees.Contains(new GridPoint(tree.X + squareSize, tree.Y + squareSize))) continue;
+        if (!trees.Contains(new(tree.X + squareSize, tree.Y))
+            || !trees.Contains(new(tree.X, tree.Y + squareSize))
+            || !trees.Contains(new(tree.X + squareSize, tree.Y + squareSize))) continue;
         D("square found");
         foundSquares++;
       }
@@ -43,7 +43,7 @@ public class Day3Problems : Problems
     var yBound = input.Length;
     for(var x = 0; x < xBound; x++)
       for(var y = 0; y < yBound; y++)
-        if(input[y][x] == '#') trees.Add(new GridPoint(x, y));
+        if(input[y][x] == '#') trees.Add(new(x, y));
 
     foreach (var tree in trees)
     {

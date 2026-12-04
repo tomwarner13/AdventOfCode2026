@@ -60,22 +60,22 @@ public struct GridPoint(int x, int y) : IEquatable<GridPoint>, IComparable<GridP
 
   public static GridPoint operator +(GridPoint a, GridPoint b)
   {
-    return new GridPoint(a.X + b.X, a.Y + b.Y);
+    return new(a.X + b.X, a.Y + b.Y);
   }
 
   public static GridPoint operator -(GridPoint a, GridPoint b)
   {
-    return new GridPoint(a.X - b.X, a.Y - b.Y);
+    return new(a.X - b.X, a.Y - b.Y);
   }
   
   public static GridPoint operator *(GridPoint a, int b)
   {
-    return new GridPoint(a.X * b, a.Y * b);
+    return new(a.X * b, a.Y * b);
   }
   
   public static GridPoint operator /(GridPoint a, int b)
   {
-    return new GridPoint(a.X / b, a.Y / b);
+    return new(a.X / b, a.Y / b);
   }
 
   public void PlusEquals(GridPoint other)
