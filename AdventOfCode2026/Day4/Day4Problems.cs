@@ -8,13 +8,7 @@ public class Day4Problems : Problems
   
   public override string Problem1(string[] input, bool isTestInput)
   {
-    var totalRequiredInstructions = 0;
-    foreach (var barcode in input)
-    {
-      totalRequiredInstructions += FindShortestMask(barcode);
-    }
-
-    return totalRequiredInstructions.ToString();
+    return input.Sum(barcode => FindShortestMask(barcode)).ToString();
   }
 
   public static int FindShortestMask(string barcode, int minMaskLength = 1)
@@ -41,8 +35,24 @@ public class Day4Problems : Problems
 
   public override string Problem2(string[] input, bool isTestInput)
   {
-    throw new NotImplementedException();
+    var bigBarcode = string.Concat(input);
+    return FindShortestMask(bigBarcode).ToString();
   }
   
-  protected override string TestInput => @"rgbrgbrgbr";
+  protected override string TestInput => """
+                                         rro??
+                                         ?g
+                                         ?g???
+                                         ??r?????
+                                         ??g?
+                                         ??
+                                         yy?v?o
+                                         ???v
+                                         b?g??
+                                         ?y??v?or
+                                         ????r?o
+                                         ??
+                                         ?????
+                                         ?r??v?r
+                                         """;
 }
