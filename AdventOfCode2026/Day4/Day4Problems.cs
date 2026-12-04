@@ -13,8 +13,7 @@ public class Day4Problems : Problems
 
   public static int FindShortestMask(string barcode, int minMaskLength = 1)
   {
-    if(minMaskLength == barcode.Length)
-      return barcode.Length;
+    if(minMaskLength == barcode.Length) return barcode.Length;
     
     var mask = barcode[..minMaskLength].ToCharArray();
 
@@ -31,8 +30,7 @@ public class Day4Problems : Problems
 
   public override string Problem2(string[] input, bool isTestInput)
   {
-    var bigBarcode = string.Concat(input);
-    return FindShortestMask(bigBarcode).ToString();
+    return FindShortestMask(string.Concat(input)).ToString();
   }
   
   protected override string TestInput => """
