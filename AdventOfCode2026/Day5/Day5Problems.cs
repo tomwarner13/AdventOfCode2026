@@ -32,7 +32,7 @@ public class Day5Problems : Problems
     var rawInstructions = input[0].Split(' ');
     var parsedInstructions = 
       rawInstructions.Select(MicrowaveInstruction.Parse).ToArray();
-    var possibleValues = new HashSet<int>() { 0 };
+    var possibleValues = new HashSet<int> { 0 };
     int[] iterValues;
     do
     {
@@ -50,5 +50,5 @@ public class Day5Problems : Problems
     return possibleValues.Sum().ToString();
   }
   
-  protected override string TestInput => @"[9] [*9] [/2] [1->9] [oct] [bksp]";
+  protected override string TestInput => "[9] [*9] [/2] [1->9] [oct] [bksp]";
 }
