@@ -6,7 +6,22 @@ public abstract class MicrowaveInstruction
 
   public static MicrowaveInstruction Parse(string raw)
   {
-    throw new NotImplementedException();
+    raw = raw.Replace("[", "").Replace("]", "");
+
+    if (raw.Length > 1 && raw[1] == '-')
+      return new Replace(int.Parse($"{raw[0]}"), int.Parse($"{raw[3]}"));
+    
+    return raw switch
+    {
+      "oct" => new Octal(),
+      "bksp" => new Backspace(),
+      _ => raw[0] switch
+      {
+        '*' => new Multiply(int.Parse($"{raw[1]}")),
+        '/' => new Divide(int.Parse($"{raw[1]}")),
+        _ => new Append(int.Parse(raw))
+      }
+    };
   }
 }
 
