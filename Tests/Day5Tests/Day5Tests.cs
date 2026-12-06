@@ -5,14 +5,6 @@ using AdventOfCode2026.Util;
 
 public class Day5Tests
 {
-  private Day5Problems _problems;
-  
-  [OneTimeSetUp]
-  public void Setup()
-  {
-    _problems = new();
-  }
-
   //[9] [*9] [/2] [1->9] [oct] [bksp]
   [TestCase("9", "Append: 9")]
   [TestCase("[*9]", "Mult: 9")]
