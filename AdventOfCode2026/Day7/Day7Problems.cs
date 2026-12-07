@@ -48,8 +48,8 @@ public partial class Day7Problems : Problems
     }
     D("checked...", force: true);
     
-    var shovelx = ((IntNum)solver.Model.Evaluate(constraints["SHOVEL:X"])).Int;
-    var shovely = ((IntNum)solver.Model.Evaluate(constraints["SHOVEL:Y"])).Int;
+    var shovelx = ((RatNum)solver.Model.Evaluate(constraints["SHOVEL:X"])).ToDecimalString(2);
+    var shovely = ((RatNum)solver.Model.Evaluate(constraints["SHOVEL:Y"])).ToDecimalString(2);
     D($"shovel:{shovelx},{shovely}", force: true);
 
     if (true || isTestInput)
@@ -59,15 +59,15 @@ public partial class Day7Problems : Problems
         if (resolved.Key.Contains(":X"))
         {
           var point = resolved.Key.Split(':')[0];
-          var pointX = ((IntNum)solver.Model.Evaluate(constraints[$"{point}:X"])).Int;
-          var pointY = ((IntNum)solver.Model.Evaluate(constraints[$"{point}:Y"])).Int;
+          var pointX = ((RatNum)solver.Model.Evaluate(constraints[$"{point}:X"])).ToDecimalString(2);
+          var pointY = ((RatNum)solver.Model.Evaluate(constraints[$"{point}:Y"])).ToDecimalString(2);
           D($"{point}:{pointX},{pointY}", force: true);
         }
       }
     }
 
-    var x = ((IntNum)solver.Model.Evaluate(constraints["X:X"])).Int;
-    var y = ((IntNum)solver.Model.Evaluate(constraints["X:Y"])).Int;
+    var x = ((RatNum)solver.Model.Evaluate(constraints["X:X"])).ToDecimalString(2);
+    var y = ((RatNum)solver.Model.Evaluate(constraints["X:Y"])).ToDecimalString(2);
 
     return $"{x},{y}";
   }
@@ -97,10 +97,10 @@ public partial class Day7Problems : Problems
     //set known points
     foreach (var knownLocation in knownLocations)
     {
-      var locX = ctx.MkIntConst($"{knownLocation.Key}:X");
-      var locY = ctx.MkIntConst($"{knownLocation.Key}:Y");
-      solver.Add(ctx.MkEq(locX, ctx.MkInt(knownLocation.Value.X)));
-      solver.Add(ctx.MkEq(locY, ctx.MkInt(knownLocation.Value.Y)));
+      var locX = ctx.MkRealConst($"{knownLocation.Key}:X");
+      var locY = ctx.MkRealConst($"{knownLocation.Key}:Y");
+      solver.Add(ctx.MkEq(locX, ctx.MkReal(knownLocation.Value.X)));
+      solver.Add(ctx.MkEq(locY, ctx.MkReal(knownLocation.Value.Y)));
     }
     
     //set equations for all unknowns
@@ -128,11 +128,11 @@ public partial class Day7Problems : Problems
     var pointMatch = PointRegex().Match(line);
     if (pointMatch.Success)
     {
-      var pointX = ctx.MkIntConst($"{pointMatch.Groups[1].Value}:X");
-      var pointY = ctx.MkIntConst($"{pointMatch.Groups[1].Value}:Y");
+      var pointX = ctx.MkRealConst($"{pointMatch.Groups[1].Value}:X");
+      var pointY = ctx.MkRealConst($"{pointMatch.Groups[1].Value}:Y");
       
-      solver.Add(ctx.MkEq(pointX, ctx.MkInt(int.Parse(pointMatch.Groups[2].Value))));
-      solver.Add(ctx.MkEq(pointY, ctx.MkInt(int.Parse(pointMatch.Groups[3].Value))));
+      solver.Add(ctx.MkEq(pointX, ctx.MkReal(int.Parse(pointMatch.Groups[2].Value))));
+      solver.Add(ctx.MkEq(pointY, ctx.MkReal(int.Parse(pointMatch.Groups[3].Value))));
 
       constraints[$"{pointMatch.Groups[1].Value}:X"] = pointX;
       constraints[$"{pointMatch.Groups[1].Value}:Y"] = pointY;
@@ -147,15 +147,15 @@ public partial class Day7Problems : Problems
       var end1 = betweenMatch.Groups[2].Value;
       var end2 = betweenMatch.Groups[3].Value;
       
-      var midPointX = ctx.MkIntConst($"{midPoint}:X");
-      var midPointY = ctx.MkIntConst($"{midPoint}:Y");
-      var end1X = ctx.MkIntConst($"{end1}:X");
-      var end1Y = ctx.MkIntConst($"{end1}:Y");
-      var end2X = ctx.MkIntConst($"{end2}:X");
-      var end2Y = ctx.MkIntConst($"{end2}:Y");
+      var midPointX = ctx.MkRealConst($"{midPoint}:X");
+      var midPointY = ctx.MkRealConst($"{midPoint}:Y");
+      var end1X = ctx.MkRealConst($"{end1}:X");
+      var end1Y = ctx.MkRealConst($"{end1}:Y");
+      var end2X = ctx.MkRealConst($"{end2}:X");
+      var end2Y = ctx.MkRealConst($"{end2}:Y");
       
-      solver.Add(ctx.MkEq(midPointX, ctx.MkDiv(ctx.MkAdd(end1X, end2X), ctx.MkInt(2))));
-      solver.Add(ctx.MkEq(midPointY, ctx.MkDiv(ctx.MkAdd(end1Y, end2Y), ctx.MkInt(2))));
+      solver.Add(ctx.MkEq(midPointX, ctx.MkDiv(ctx.MkAdd(end1X, end2X), ctx.MkReal(2))));
+      solver.Add(ctx.MkEq(midPointY, ctx.MkDiv(ctx.MkAdd(end1Y, end2Y), ctx.MkReal(2))));
 
       constraints[$"{midPoint}:X"] = midPointX;
       constraints[$"{midPoint}:Y"] = midPointY;
@@ -173,15 +173,15 @@ public partial class Day7Problems : Problems
       var point1 = fromMatch.Groups[1].Value;
       var point2 = fromMatch.Groups[4].Value;
       
-      var point1X = ctx.MkIntConst($"{point1}:X");
-      var point1Y = ctx.MkIntConst($"{point1}:Y");
-      var point2X = ctx.MkIntConst($"{point2}:X");
-      var point2Y = ctx.MkIntConst($"{point2}:Y");
+      var point1X = ctx.MkRealConst($"{point1}:X");
+      var point1Y = ctx.MkRealConst($"{point1}:Y");
+      var point2X = ctx.MkRealConst($"{point2}:X");
+      var point2Y = ctx.MkRealConst($"{point2}:Y");
       
       solver.Add(ctx.MkEq(point2X, 
-        ctx.MkSub(point1X, ctx.MkInt(int.Parse(fromMatch.Groups[2].Value)))));
+        ctx.MkSub(point1X, ctx.MkReal(int.Parse(fromMatch.Groups[2].Value)))));
       solver.Add(ctx.MkEq(point2Y, 
-        ctx.MkSub(point1Y, ctx.MkInt(int.Parse(fromMatch.Groups[3].Value)))));
+        ctx.MkSub(point1Y, ctx.MkReal(int.Parse(fromMatch.Groups[3].Value)))));
 
       constraints[$"{point1}:X"] = point1X;
       constraints[$"{point1}:Y"] = point1Y;
