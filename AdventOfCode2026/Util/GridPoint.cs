@@ -102,6 +102,11 @@ public struct GridPoint(int x, int y) : IEquatable<GridPoint>, IComparable<GridP
     return MeasureStepwiseDistance(this, other);
   }
 
+  public static double MeasureLinearDistance(GridPoint a, GridPoint b)
+  {
+    return Math.Sqrt(Math.Pow(a.X - b.X, 2) + Math.Pow(a.Y - b.Y, 2));
+  }
+  
   public IEnumerable<GridPoint> GetCardinalNeighbors()
   {
     foreach (var direction in CardinalDirections)

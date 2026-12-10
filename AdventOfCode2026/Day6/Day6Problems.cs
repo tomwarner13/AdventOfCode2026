@@ -163,16 +163,21 @@ public class Day6Problems : Problems
       orderedLights.Add(currentLight.Key);
       visitedLights.Add(currentLight.Key);
 
+      var knownRowLength = isTestInput ? 3 : 41; //warning hardcoded
+      //handle the fact that this algorithm builds the grid by "stripes" of alternating directions, so odd rows are built backward
+      var yCoord = (orderedLights.Count - 1) / knownRowLength;
+      var isOddRow = yCoord % 2 == 1;
+      var xCoord = isOddRow ? 
+        knownRowLength - ((orderedLights.Count - 1) % knownRowLength) :
+        orderedLights.Count % knownRowLength;
+
+      if (xCoord < 0 || xCoord >= knownRowLength || yCoord < 0 || yCoord >= knownRowLength)
+      {
+        D($"detected out-of-bounds point {currentLight.Key} : {xCoord},{yCoord}", force: true);
+      }
+      
       if (interestingLights.ContainsKey(currentLight.Key))
       {
-        var knownRowLength = isTestInput ? 3 : 41; //warning hardcoded
-        //handle the fact that this algorithm builds the grid by "stripes" of alternating directions, so odd rows are built backward
-        var yCoord = (orderedLights.Count - 1) / knownRowLength;
-        var isOddRow = yCoord % 2 == 1;
-        var xCoord = isOddRow ? 
-          knownRowLength - ((orderedLights.Count - 1) % knownRowLength) :
-          (orderedLights.Count - 1) % knownRowLength;
-        
         interestingLights[currentLight.Key] = 
           new(xCoord, yCoord);
       }
@@ -244,6 +249,18 @@ public class Day6Problems : Problems
       expectedP3 = new(56, 35);
       foundGoalPoint = interestingLights[2026];
     }
+    
+    var foundP1toP2 = GridPoint.MeasureLinearDistance(foundP1, foundP2);
+    var foundP2toP3 = GridPoint.MeasureLinearDistance(foundP2, foundP3);
+    var foundP3toP1 = GridPoint.MeasureLinearDistance(foundP3, foundP1);
+    
+    var expectedP1toP2 = GridPoint.MeasureLinearDistance(expectedP1, expectedP2);
+    var expectedP2toP3 = GridPoint.MeasureLinearDistance(expectedP2, expectedP3);
+    var expectedP3toP1 = GridPoint.MeasureLinearDistance(expectedP3, expectedP1);
+
+    D($"1 -> 2: actual: {foundP1toP2:2} | expected: {expectedP1toP2:2}", force: true);
+    D($"2 -> 3: actual: {foundP2toP3:2} | expected: {expectedP2toP3:2}", force: true);
+    D($"3 -> 1: actual: {foundP3toP1:2} | expected: {expectedP3toP1:2}", force: true);
 
     var workingP1 = foundP1 - foundP2;
     var workingP2 = foundP2 - foundP2; //should be zero lol but good sanity check
