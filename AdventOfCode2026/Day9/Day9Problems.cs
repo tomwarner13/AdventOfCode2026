@@ -8,6 +8,29 @@ public class Day9Problems : Problems
   
   public override string Problem1(string[] input, bool isTestInput)
   {
+    var xBound = input[0].Length;
+    var yBound = input.Length;
+    var mainboard = new Dictionary<GridPoint, char>();
+
+    for (var y = 0; y < yBound; y++)
+    {
+      for (var x = 0; x < xBound; x++)
+      {
+        if(input[y][x] != '.') mainboard[new(x, y)] = input[y][x];
+      }
+    }
+    
+    var discoveredTraces = new Dictionary<GridPoint, char>();
+    do
+    {
+      foreach (var point in mainboard)
+      {
+        //check all valid neighbors for definite traces; add them if so
+        //2 possible cases: neighbor has exactly 2 known connections (like a | above and a - right)
+        //or neighbor has exactly 2 potential connections (like a F left and . above)
+      }
+    } while (discoveredTraces.Any());
+    
     throw new NotImplementedException();
   }
 
@@ -16,5 +39,16 @@ public class Day9Problems : Problems
     throw new NotImplementedException();
   }
   
-  protected override string TestInput => @"";
+  protected override string TestInput => """
+                                         ..........
+                                         .|.F..|...
+                                         ..|....-..
+                                         ...L.F-..J
+                                         L...#...-.
+                                         .....-...|
+                                         ..7#L..|..
+                                         |.........
+                                         ..||..-.-.
+                                         ..........
+                                         """;
 }
