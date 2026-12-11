@@ -116,7 +116,7 @@ public struct GridPoint(int x, int y) : IEquatable<GridPoint>, IComparable<GridP
   }
   
   /// <summary>
-  /// Gets cardinal neighbors that are in bounds (>= 0,0 and < xBound,yBound) 
+  /// Gets cardinal neighbors that are in bounds (gte 0,0 and lt xBound,yBound) 
   /// </summary>
   /// <returns></returns>
   public IEnumerable<GridPoint> GetCardinalNeighbors(int xBound, int yBound)
