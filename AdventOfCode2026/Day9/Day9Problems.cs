@@ -25,6 +25,19 @@ public class Day9Problems : Problems
     {
       foreach (var point in mainboard)
       {
+        var knownConnections = new HashSet<GridPoint>();
+        var potentialConnections = new HashSet<GridPoint>();
+        foreach (var neighbor in point.Key.GetCardinalNeighbors())
+        {
+          if (mainboard.TryGetValue(neighbor, out var neighboringTrace))
+          {
+            
+          }
+          else
+          {
+            potentialConnections.Add(neighbor);
+          }
+        }
         //check all valid neighbors for definite traces; add them if so
         //2 possible cases: neighbor has exactly 2 known connections (like a | above and a - right)
         //or neighbor has exactly 2 potential connections (like a F left and . above)
