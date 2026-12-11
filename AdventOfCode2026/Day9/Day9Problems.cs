@@ -23,27 +23,87 @@ public class Day9Problems : Problems
     var discoveredTraces = new Dictionary<GridPoint, char>();
     do
     {
+      discoveredTraces.Clear();
+      
       foreach (var point in mainboard)
       {
         var knownConnections = new HashSet<GridPoint>();
         var potentialConnections = new HashSet<GridPoint>();
         foreach (var neighbor in point.Key.GetCardinalNeighbors())
         {
+          var neighborDirection = neighbor - point.Key; 
           if (mainboard.TryGetValue(neighbor, out var neighboringTrace))
           {
-            
+            if (neighborDirection == GridPoint.Up)
+            {
+              if (neighboringTrace is '|' or '7' or 'F') knownConnections.Add(neighborDirection);
+            }
+            else if (neighborDirection == GridPoint.Right)
+            {
+              if(neighboringTrace is '-' or '7' or 'J') knownConnections.Add(neighborDirection);
+            }
+            else if (neighborDirection == GridPoint.Down)
+            {
+              if(neighboringTrace is '|' or 'J' or 'L') knownConnections.Add(neighborDirection);
+            }
+            else if (neighborDirection == GridPoint.Left)
+            {
+              if(neighboringTrace is '-' or 'F' or 'L') knownConnections.Add(neighborDirection);
+            }
           }
           else
           {
-            potentialConnections.Add(neighbor);
+            potentialConnections.Add(neighborDirection);
+          }
+
+          if (knownConnections.Count == 2)
+          {
+            if (knownConnections.Contains(GridPoint.Up))
+            {
+              if (knownConnections.Contains(GridPoint.Right)) discoveredTraces[neighbor] = 'L';
+              else if (knownConnections.Contains(GridPoint.Down)) discoveredTraces[neighbor] = '|';
+              else if (knownConnections.Contains(GridPoint.Left)) discoveredTraces[neighbor] = 'J';
+            }
+            else if (knownConnections.Contains(GridPoint.Right))
+            {
+              if (knownConnections.Contains(GridPoint.Down)) discoveredTraces[neighbor] = 'F';
+              else if (knownConnections.Contains(GridPoint.Left)) discoveredTraces[neighbor] = '-';
+            }
+            else //must be down and left
+            {
+              discoveredTraces[neighbor] = '7';
+            }
+          }
+          else if (knownConnections.Count + potentialConnections.Count == 2)
+          {
+            knownConnections.UnionWith(potentialConnections);
+            
+            if (knownConnections.Contains(GridPoint.Up))
+            {
+              if (knownConnections.Contains(GridPoint.Right)) discoveredTraces[neighbor] = 'L';
+              else if (knownConnections.Contains(GridPoint.Down)) discoveredTraces[neighbor] = '|';
+              else if (knownConnections.Contains(GridPoint.Left)) discoveredTraces[neighbor] = 'J';
+            }
+            else if (knownConnections.Contains(GridPoint.Right))
+            {
+              if (knownConnections.Contains(GridPoint.Down)) discoveredTraces[neighbor] = 'F';
+              else if (knownConnections.Contains(GridPoint.Left)) discoveredTraces[neighbor] = '-';
+            }
+            else //must be down and left
+            {
+              discoveredTraces[neighbor] = '7';
+            }
           }
         }
-        //check all valid neighbors for definite traces; add them if so
-        //2 possible cases: neighbor has exactly 2 known connections (like a | above and a - right)
-        //or neighbor has exactly 2 potential connections (like a F left and . above)
       }
-    } while (discoveredTraces.Any());
-    
+      
+      foreach (var d in discoveredTraces)
+      {
+        mainboard[d.Key] = d.Value;
+      }
+    } while (discoveredTraces.Count != 0);
+
+    return $"total mainboard traces: {mainboard.Count}";
     throw new NotImplementedException();
   }
 
