@@ -9,6 +9,9 @@ public class Day9Problems : Problems
   
   public override string Problem1(string[] input, bool isTestInput)
   {
+    //TODO delete
+    return "skip";
+    
     if (isTestInput)
     {
       input = TinyTestInput.Split('\n');
@@ -16,6 +19,29 @@ public class Day9Problems : Problems
     
     var xBound = input[0].Length;
     var yBound = input.Length;
+
+    var mainboard = BuildKnownMainboard(input);
+
+    if (isTestInput)
+    {
+      PrintBoard(mainboard, xBound, yBound);
+    }
+
+    var printTime = 0L;
+    foreach (var tile in mainboard)
+    {
+      var tileTime = CalculatePrintTime(tile.Key, tile.Value);
+      printTime += tileTime;
+    }
+    
+    return printTime.ToString();
+  }
+
+  private static Dictionary<GridPoint, char> BuildKnownMainboard(string[] input, bool followCycles = false)
+  {
+    var xBound = input[0].Length;
+    var yBound = input.Length;
+    var totalOpenTraces = 0;
     var mainboard = new Dictionary<GridPoint, char>();
 
     for (var y = 0; y < yBound; y++)
@@ -29,6 +55,7 @@ public class Day9Problems : Problems
            x == xBound - 1 && y == yBound - 1) 
             mainboard[new(x, y)] = input[y][x];
 
+        if (input[y][x] != '#') totalOpenTraces++;
       }
     }
 
@@ -38,7 +65,7 @@ public class Day9Problems : Problems
     {
       discoveredTraces.Clear();
       
-      foreach (var point in GetAllOpenPointsWithNeighboringTraces(mainboard, xBound, yBound, includeCorners)) //switch this to return unoccupied points rather than occupied, then set point to discovered (or not)
+      foreach (var point in GetAllOpenPointsWithNeighboringTraces(mainboard, xBound, yBound, includeCorners))
       {
         var knownConnections = new HashSet<GridPoint>();
         var potentialConnections = new HashSet<GridPoint>();
@@ -108,6 +135,43 @@ public class Day9Problems : Problems
             discoveredTraces[point] = '7';
           }
         }
+        else if (followCycles && knownConnections.Count + potentialConnections.Count > 2)
+        {
+          if (knownConnections.Count > 1) 
+            throw new ThisShouldNeverHappenException($"too many connections known: {knownConnections.Count}");
+          
+          var validPotentialConnections = new HashSet<GridPoint>();
+          var baseConnection = knownConnections.First() + point;
+
+          foreach (var connection in 
+                   potentialConnections.Where(connection => 
+                     !TryEliminateCycle([baseConnection, point], connection + point, totalOpenTraces, 
+                       xBound, yBound, ref mainboard)))
+          {
+            validPotentialConnections.Add(connection);
+          }
+
+          if (validPotentialConnections.Count != 1) continue;
+          
+          
+          knownConnections.Add(validPotentialConnections.First() + point);
+            
+          if (knownConnections.Contains(GridPoint.Up))
+          {
+            if (knownConnections.Contains(GridPoint.Right)) discoveredTraces[point] = 'L';
+            else if (knownConnections.Contains(GridPoint.Down)) discoveredTraces[point] = '|';
+            else if (knownConnections.Contains(GridPoint.Left)) discoveredTraces[point] = 'J';
+          }
+          else if (knownConnections.Contains(GridPoint.Right))
+          {
+            if (knownConnections.Contains(GridPoint.Down)) discoveredTraces[point] = 'F';
+            else if (knownConnections.Contains(GridPoint.Left)) discoveredTraces[point] = '-';
+          }
+          else //must be down and left
+          {
+            discoveredTraces[point] = '7';
+          }
+        }
       }
       
       foreach (var d in discoveredTraces)
@@ -118,19 +182,67 @@ public class Day9Problems : Problems
       includeCorners = false;
     } while (discoveredTraces.Count != 0);
 
-    if (isTestInput)
-    {
-      PrintBoard(mainboard, xBound, yBound);
-    }
+    return mainboard;
+  }
 
-    var printTime = 0L;
-    foreach (var tile in mainboard)
+  private static bool TryEliminateCycle(HashSet<GridPoint> currentCycle, GridPoint currentPoint, 
+    int totalOpenTraces, int xBound, int yBound, ref Dictionary<GridPoint, char> mainboard)
+  {
+    //if current cycle size is totalOpenTraces, return false
+    if (currentCycle.Count == totalOpenTraces - 1) return false;
+    
+    //look for known/potential connections to current point that aren't in current cycle
+    var knownConnections = new HashSet<GridPoint>();
+    var potentialConnections = new HashSet<GridPoint>();
+    
+    foreach (var neighbor in currentPoint.GetCardinalNeighbors(xBound, yBound))
     {
-      var tileTime = CalculatePrintTime(tile.Key, tile.Value);
-      printTime += tileTime;
+      if(currentCycle.Contains(neighbor)) continue;
+      
+      var neighborDirection = neighbor - currentPoint; 
+      if (mainboard.TryGetValue(neighbor, out var neighboringTrace) && neighboringTrace != '.')
+      {
+        if (neighborDirection == GridPoint.Up)
+        {
+          if (neighboringTrace is '|' or '7' or 'F') knownConnections.Add(neighborDirection);
+        }
+        else if (neighborDirection == GridPoint.Right)
+        {
+          if(neighboringTrace is '-' or '7' or 'J') knownConnections.Add(neighborDirection);
+        }
+        else if (neighborDirection == GridPoint.Down)
+        {
+          if(neighboringTrace is '|' or 'J' or 'L') knownConnections.Add(neighborDirection);
+        }
+        else if (neighborDirection == GridPoint.Left)
+        {
+          if(neighboringTrace is '-' or 'F' or 'L') knownConnections.Add(neighborDirection);
+        }
+      }
+      else
+      {
+        potentialConnections.Add(neighborDirection);
+      }
     }
     
-    return printTime.ToString();
+    //if 0, return true (cycle too small or invalid)
+    if (knownConnections.Count == 0 && potentialConnections.Count == 0) return true;
+
+    //if 1, recurse
+    if (knownConnections.Count == 1)
+    {
+      var nextCycle = new HashSet<GridPoint>(currentCycle) { currentPoint };
+      return TryEliminateCycle(nextCycle, knownConnections.First() + currentPoint, totalOpenTraces, xBound, yBound, ref mainboard);
+    }
+    
+    if (knownConnections.Count == 0 && potentialConnections.Count == 1)
+    {      
+      var nextCycle = new HashSet<GridPoint>(currentCycle) { currentPoint };
+      return TryEliminateCycle(nextCycle, potentialConnections.First() + currentPoint, totalOpenTraces, xBound, yBound, ref mainboard);
+    }
+    
+    //else return false (we can't eliminate this)
+    return false;
   }
 
   private static IEnumerable<GridPoint>
@@ -198,7 +310,44 @@ public class Day9Problems : Problems
 
   public override string Problem2(string[] input, bool isTestInput)
   {
-    throw new NotImplementedException();
+    if (isTestInput)
+    {
+      input = Part2TestInput.Split('\n');
+    }
+    
+    var xBound = input[0].Length;
+    var yBound = input.Length;
+
+    var mainboard = BuildKnownMainboard(input, true);
+
+    if (isTestInput)
+    {
+      PrintBoard(mainboard, xBound, yBound);
+    }
+
+    var printTime = 0L;
+    foreach (var tile in mainboard)
+    {
+      var tileTime = CalculatePrintTime(tile.Key, tile.Value);
+      printTime += tileTime;
+    }
+    
+    return printTime.ToString();
+  }
+
+  private static char[][] ArrayifyBoard(Dictionary<GridPoint, char> mainboard, int xBound, int yBound)
+  {
+    var result = new char[yBound][];
+    for (var y = 0; y < yBound; y++)
+    {
+      result[y] = new char[xBound];
+      for (var x = 0; x < xBound; x++)
+      {
+        result[y][x] = mainboard.GetValueOrDefault(new(x, y), '.');
+      }
+    }
+
+    return result;
   }
   
   protected override string TestInput => """
@@ -219,4 +368,13 @@ public class Day9Problems : Problems
                                          |#|
                                          L-J
                                          """;
+  
+  private string Part2TestInput => """
+                                   F-7#F7
+                                   L.....
+                                   F..JF.
+                                   L..7..
+                                   F.....
+                                   L-J#LJ
+                                   """;
 }
