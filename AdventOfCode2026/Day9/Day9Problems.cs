@@ -135,7 +135,7 @@ public class Day9Problems : Problems
             discoveredTraces[point] = '7';
           }
         }
-        else if (followCycles && knownConnections.Count + potentialConnections.Count > 2)
+        else if (followCycles && knownConnections.Count > 0 && knownConnections.Count + potentialConnections.Count > 2)
         {
           if (knownConnections.Count > 1) 
             throw new ThisShouldNeverHappenException($"too many connections known: {knownConnections.Count}");
@@ -154,7 +154,7 @@ public class Day9Problems : Problems
           if (validPotentialConnections.Count != 1) continue;
           
           
-          knownConnections.Add(validPotentialConnections.First() + point);
+          knownConnections.Add(validPotentialConnections.First());
             
           if (knownConnections.Contains(GridPoint.Up))
           {
