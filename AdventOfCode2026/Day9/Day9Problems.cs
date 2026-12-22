@@ -9,9 +9,6 @@ public class Day9Problems : Problems
   
   public override string Problem1(string[] input, bool isTestInput)
   {
-    //TODO delete
-    return "skip";
-    
     if (isTestInput)
     {
       input = TinyTestInput.Split('\n');
@@ -72,7 +69,8 @@ public class Day9Problems : Problems
         foreach (var neighbor in point.GetCardinalNeighbors(xBound, yBound))
         {
           var neighborDirection = neighbor - point; 
-          if (mainboard.TryGetValue(neighbor, out var neighboringTrace) && neighboringTrace != '.')
+          if ((mainboard.TryGetValue(neighbor, out var neighboringTrace) 
+               || discoveredTraces.TryGetValue(neighbor, out neighboringTrace)) && neighboringTrace != '.')
           {
             if (neighborDirection == GridPoint.Up)
             {
@@ -178,6 +176,8 @@ public class Day9Problems : Problems
       {
         mainboard[d.Key] = d.Value;
       }
+      
+      if(xBound < 30) PrintBoard(mainboard, xBound, yBound);
 
       includeCorners = false;
     } while (discoveredTraces.Count != 0);
@@ -189,59 +189,63 @@ public class Day9Problems : Problems
     int totalOpenTraces, int xBound, int yBound, ref Dictionary<GridPoint, char> mainboard)
   {
     //if current cycle size is totalOpenTraces, return false
-    if (currentCycle.Count == totalOpenTraces - 1) return false;
-    
-    //look for known/potential connections to current point that aren't in current cycle
-    var knownConnections = new HashSet<GridPoint>();
-    var potentialConnections = new HashSet<GridPoint>();
-    
-    foreach (var neighbor in currentPoint.GetCardinalNeighbors(xBound, yBound))
+    while (currentCycle.Count < totalOpenTraces)
     {
-      if(currentCycle.Contains(neighbor)) continue;
-      
-      var neighborDirection = neighbor - currentPoint; 
-      if (mainboard.TryGetValue(neighbor, out var neighboringTrace) && neighboringTrace != '.')
+      //look for known/potential connections to current point that aren't in current cycle
+      var knownConnections = new HashSet<GridPoint>();
+      var potentialConnections = new HashSet<GridPoint>();
+
+      foreach (var neighbor in currentPoint.GetCardinalNeighbors(xBound, yBound))
       {
-        if (neighborDirection == GridPoint.Up)
+        if (currentCycle.Contains(neighbor)) continue;
+
+        var neighborDirection = neighbor - currentPoint;
+        if (mainboard.TryGetValue(neighbor, out var neighboringTrace) && neighboringTrace != '.')
         {
-          if (neighboringTrace is '|' or '7' or 'F') knownConnections.Add(neighborDirection);
+          if (neighborDirection == GridPoint.Up)
+          {
+            if (neighboringTrace is '|' or '7' or 'F') knownConnections.Add(neighborDirection);
+          }
+          else if (neighborDirection == GridPoint.Right)
+          {
+            if (neighboringTrace is '-' or '7' or 'J') knownConnections.Add(neighborDirection);
+          }
+          else if (neighborDirection == GridPoint.Down)
+          {
+            if (neighboringTrace is '|' or 'J' or 'L') knownConnections.Add(neighborDirection);
+          }
+          else if (neighborDirection == GridPoint.Left)
+          {
+            if (neighboringTrace is '-' or 'F' or 'L') knownConnections.Add(neighborDirection);
+          }
         }
-        else if (neighborDirection == GridPoint.Right)
+        else
         {
-          if(neighboringTrace is '-' or '7' or 'J') knownConnections.Add(neighborDirection);
+          potentialConnections.Add(neighborDirection);
         }
-        else if (neighborDirection == GridPoint.Down)
-        {
-          if(neighboringTrace is '|' or 'J' or 'L') knownConnections.Add(neighborDirection);
-        }
-        else if (neighborDirection == GridPoint.Left)
-        {
-          if(neighboringTrace is '-' or 'F' or 'L') knownConnections.Add(neighborDirection);
-        }
+      }
+
+      //if 0, return true (cycle too small or invalid)
+      if (knownConnections.Count == 0 && potentialConnections.Count == 0) return true;
+
+      //if 1, recurse
+      if (knownConnections.Count == 1)
+      {
+        currentCycle.Add(currentPoint);
+        currentPoint = knownConnections.First() + currentPoint;
+      }
+      else if (knownConnections.Count == 0 && potentialConnections.Count == 1)
+      {
+        currentCycle.Add(currentPoint);
+        currentPoint = potentialConnections.First() + currentPoint;
       }
       else
       {
-        potentialConnections.Add(neighborDirection);
+        return false;
       }
     }
-    
-    //if 0, return true (cycle too small or invalid)
-    if (knownConnections.Count == 0 && potentialConnections.Count == 0) return true;
 
-    //if 1, recurse
-    if (knownConnections.Count == 1)
-    {
-      var nextCycle = new HashSet<GridPoint>(currentCycle) { currentPoint };
-      return TryEliminateCycle(nextCycle, knownConnections.First() + currentPoint, totalOpenTraces, xBound, yBound, ref mainboard);
-    }
-    
-    if (knownConnections.Count == 0 && potentialConnections.Count == 1)
-    {      
-      var nextCycle = new HashSet<GridPoint>(currentCycle) { currentPoint };
-      return TryEliminateCycle(nextCycle, potentialConnections.First() + currentPoint, totalOpenTraces, xBound, yBound, ref mainboard);
-    }
-    
-    //else return false (we can't eliminate this)
+    //we can't eliminate this
     return false;
   }
 
@@ -333,21 +337,6 @@ public class Day9Problems : Problems
     }
     
     return printTime.ToString();
-  }
-
-  private static char[][] ArrayifyBoard(Dictionary<GridPoint, char> mainboard, int xBound, int yBound)
-  {
-    var result = new char[yBound][];
-    for (var y = 0; y < yBound; y++)
-    {
-      result[y] = new char[xBound];
-      for (var x = 0; x < xBound; x++)
-      {
-        result[y][x] = mainboard.GetValueOrDefault(new(x, y), '.');
-      }
-    }
-
-    return result;
   }
   
   protected override string TestInput => """
