@@ -15,7 +15,7 @@ public static partial class RegexUtils
   [GeneratedRegex("\\w+", RegexOptions.Compiled)]
   private static partial Regex WordRegex();
   
-  [GeneratedRegex("[0-9\\-]+", RegexOptions.Compiled)]
+  [GeneratedRegex("\\-?[0-9]+", RegexOptions.Compiled)]
   private static partial Regex NegativeNumberRegex();
   
   [GeneratedRegex("\\d+", RegexOptions.Compiled)]
