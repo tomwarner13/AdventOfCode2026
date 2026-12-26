@@ -146,35 +146,67 @@ public class Day10Problems : Problems
       { FlattenPositions(startingRobots), 0 }
     };
     var currentStatesToVisit = 
-      GetNextStates(startingRobots, statesByDistance, map).ToList();
+      GetNextStates(new (startingRobots, 0), statesByDistance, map);
+    var shelterDistances = CalculateShelterDistances(map, shelters);
 
-    while (currentStatesToVisit.Count > 0)
+    var currentStateQueue = new PriorityQueue<BroadcastMoveState, int>();
+    foreach (var state in currentStatesToVisit)
     {
-      var nextStatesToVisit = new List<List<GridPoint>>();
+      currentStateQueue.Enqueue(state, GetStateScore(state, shelterDistances));
+    }
 
-      foreach (var state in currentStatesToVisit)
+    while (currentStateQueue.Count > 0)
+    {
+      var stateToVisit = currentStateQueue.Dequeue();
+      if (stateToVisit.Key == shelterKey) return stateToVisit.Cost;
+      //skip states which may have been duplicated into the queue at higher cost
+      if(statesByDistance.ContainsKey(stateToVisit.Key)) continue;
+
+      statesByDistance[stateToVisit.Key] = stateToVisit.Cost;
+      foreach (var nextState in GetNextStates(stateToVisit, statesByDistance, map))
       {
-        var position = FlattenPositions(state);
-        if (position == shelterKey) return totalInstructions;
-        
-        statesByDistance[FlattenPositions(state)] = totalInstructions;
-        nextStatesToVisit.AddRange(GetNextStates(state, statesByDistance, map));
+        currentStateQueue.Enqueue(nextState, GetStateScore(nextState, shelterDistances));
       }
-
-      currentStatesToVisit = nextStatesToVisit;
-      totalInstructions++;
     }
 
     throw new ThisShouldNeverHappenException("no valid sequence found");
   }
 
-  private static IEnumerable<List<GridPoint>> GetNextStates(List<GridPoint> currentRobots,
+  private static Dictionary<GridPoint, int> CalculateShelterDistances(string[] map, List<GridPoint> shelters)
+  {
+    var result = shelters.ToDictionary(s => s, _ => 0);
+    var distanceFromShelter = 1;
+    var pointsToVisit = shelters.SelectMany(s => s.GetCardinalNeighbors()
+      .Where(n => map[n.Y][n.X] != '#'))
+      .ToList();
+
+    while (pointsToVisit.Count > 0)
+    {
+      HashSet<GridPoint> nextPointsToVisit = [];
+      foreach (var point in pointsToVisit)
+      {
+        result.TryAdd(point, distanceFromShelter);
+        foreach (var neighbor in point.GetCardinalNeighbors()
+                   .Where(n => map[n.Y][n.X] != '#' && !result.ContainsKey(n)))
+        {
+          nextPointsToVisit.Add(neighbor);
+        }
+      }
+
+      distanceFromShelter++;
+      pointsToVisit = [.. nextPointsToVisit];
+    }
+    
+    return result;
+  }
+  
+  private static IEnumerable<BroadcastMoveState> GetNextStates(BroadcastMoveState currentRobots,
     Dictionary<string, int> visitedStates, string[] map)
   {
     foreach (var possibleMove in GridPoint.CardinalDirections)
     {
       var possibleNextState = new List<GridPoint>();
-      foreach (var robot in currentRobots)
+      foreach (var robot in currentRobots.Positions)
       {
         var movedRobot = robot + possibleMove;
         if(map[movedRobot.Y][movedRobot.X] != '#')
@@ -183,9 +215,13 @@ public class Day10Problems : Problems
           possibleNextState.Add(robot);
       }
 
-      if (!visitedStates.ContainsKey(FlattenPositions(possibleNextState))) yield return possibleNextState;
+      if (!visitedStates.ContainsKey(FlattenPositions(possibleNextState))) 
+        yield return new(possibleNextState, currentRobots.Cost + 1);
     }
   }
+
+  private static int GetStateScore(BroadcastMoveState state, Dictionary<GridPoint, int> shelterCosts)
+    => state.Positions.Select(p => shelterCosts[p]).Max() + state.Cost;
 
   private static string FlattenPositions(List<GridPoint> points)
     => string.Join('|', points.Select(p => p.ToString()));
@@ -217,4 +253,11 @@ public class Day10Problems : Problems
                                          #.#....S#.....#S#...#..S#
                                          #########################
                                          """;
+
+  private struct BroadcastMoveState(List<GridPoint> positions, int cost)
+  {
+    public readonly string Key = FlattenPositions(positions);
+    public readonly IReadOnlyList<GridPoint> Positions = positions;
+    public readonly int Cost = cost;
+  }
 }
