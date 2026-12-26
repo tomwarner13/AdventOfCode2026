@@ -137,9 +137,9 @@ public class Day10Problems : Problems
   }
   
   //taking dijkstra's algorithm..........to the Nth dimension
-  private static int CalculateBroadcastRobotMoves(string[] map, List<GridPoint> startingRobots, List<GridPoint> shelters)
+  private int CalculateBroadcastRobotMoves(string[] map, List<GridPoint> startingRobots, List<GridPoint> shelters)
   {
-    var totalInstructions = 1;
+    var maxQueueLength = 0;
     var shelterKey = FlattenPositions(shelters);
     var statesByDistance = new Dictionary<string, int>
     {
@@ -157,6 +157,12 @@ public class Day10Problems : Problems
 
     while (currentStateQueue.Count > 0)
     {
+      if (currentStateQueue.Count > maxQueueLength + 10)
+      {
+        D($"New queue max encountered {maxQueueLength}");
+        maxQueueLength = currentStateQueue.Count;
+      }
+      
       var stateToVisit = currentStateQueue.Dequeue();
       if (stateToVisit.Key == shelterKey) return stateToVisit.Cost;
       //skip states which may have been duplicated into the queue at higher cost
@@ -205,15 +211,11 @@ public class Day10Problems : Problems
   {
     foreach (var possibleMove in GridPoint.CardinalDirections)
     {
-      var possibleNextState = new List<GridPoint>();
-      foreach (var robot in currentRobots.Positions)
-      {
-        var movedRobot = robot + possibleMove;
-        if(map[movedRobot.Y][movedRobot.X] != '#')
-          possibleNextState.Add(movedRobot);
-        else
-          possibleNextState.Add(robot);
-      }
+      var possibleNextState = 
+        (from robot in currentRobots.Positions 
+          let movedRobot = robot + possibleMove 
+          select map[movedRobot.Y][movedRobot.X] != '#' ? movedRobot : robot)
+        .ToList();
 
       if (!visitedStates.ContainsKey(FlattenPositions(possibleNextState))) 
         yield return new(possibleNextState, currentRobots.Cost + 1);
