@@ -8,25 +8,34 @@ public class Day11Problems : Problems
   
   public override string Problem1(string[] input, bool isTestInput)
   {
-    // var accumulator = 
-    //   input.Aggregate(2026, (current, instruction) 
-    //     => ParseInstruction(instruction)(current));
-
-    var accumulator = 2026L;
-
-    foreach (var instr in input)
-    {
-      accumulator = ParseInstruction(instr)(accumulator);
-      D(instr);
-      D(accumulator);
-    }
+    var accumulator = 
+      input.Aggregate(2026L, (current, instruction) 
+        => ParseInstruction(instruction)(current));
     
     return accumulator.ToString();
   }
 
   public override string Problem2(string[] input, bool isTestInput)
   {
-    throw new NotImplementedException();
+    Array.Reverse(input);
+
+    var currentAccs = new HashSet<long>() { 2026L };
+    var step = 0;
+    foreach (var instruction in input)
+    {
+      var nextAccs = new HashSet<long>();
+      var reversedOp = ParseReverseInstruction(instruction);
+      foreach (var acc in currentAccs)
+      {
+        nextAccs.UnionWith(reversedOp(acc));
+      }
+
+      currentAccs = nextAccs;
+      D($"S: {step} | C: {nextAccs.Count}", force: true);
+      step++;
+    }
+
+    return currentAccs.Count.ToString();
   }
 
   private static Func<long, long> ParseInstruction(string instruction)
@@ -65,6 +74,56 @@ public class Day11Problems : Problems
     }
 
     return i => testAcc(i) ? operate(i) : i;
+  }
+
+  public static Func<long, long[]> ParseReverseInstruction(string instruction)
+  {
+    var sides = instruction.Split(" if ");
+    var operation = sides[0];
+    var adjustment = StringUtils.ExtractLongsFromString(operation, true).First();
+    
+    Func<long, long> operate;
+    if (operation.Contains('+'))
+    {
+      operate = i => i - adjustment;
+    }
+    else
+    {
+      operate = i => adjustment - i;
+    }
+
+    if (sides.Length == 1)
+    {
+      return i => [operate(i)];
+    }
+    
+    var rawConditional = sides[1];
+    var comparer = StringUtils.ExtractLongsFromString(rawConditional, true).First();
+    Func<long, bool> conditional;
+    if (rawConditional.Contains('<'))
+    {
+      conditional = i => i < comparer;
+    }
+    else
+    {
+      conditional = i => i > comparer;
+    }
+
+    return i =>
+    {
+      var results = new List<long>();
+
+      //if target is out of the if range, return target
+      if (!conditional(i))
+        results.Add(i);
+
+      //evaluate the operation anyway; if it leads to a target inside the if range, also return that one
+      var adjustedTarget = operate(i);
+      if(conditional(adjustedTarget))
+        results.Add(adjustedTarget);
+      
+      return [.. results];
+    };
   }
   
   protected override string TestInput => """
