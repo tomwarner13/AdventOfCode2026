@@ -19,7 +19,7 @@ public class Day11Problems : Problems
   {
     Array.Reverse(input);
 
-    var currentAccs = new HashSet<long>() { 2026L };
+    var currentAccs = new HashSet<long> { 2026L };
     var step = 0;
     foreach (var instruction in input)
     {
