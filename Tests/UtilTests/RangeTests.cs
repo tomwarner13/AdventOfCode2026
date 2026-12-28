@@ -21,7 +21,7 @@ public class RangeTests
     for (var i = 0; i < outputs.Length; i += 2)
       constructedOutputs[i / 2] = new(outputs[i], outputs[i + 1]);
     
-    var result = Range.MergeRanges(constructedInputs).ToArray();
+    var result = Range.MergeRanges([.. constructedInputs]).ToArray();
     
     Assert.That(result, Is.EquivalentTo(constructedOutputs));
   }

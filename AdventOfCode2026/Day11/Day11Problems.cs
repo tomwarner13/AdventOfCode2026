@@ -19,25 +19,24 @@ public class Day11Problems : Problems
   {
     Array.Reverse(input);
 
-    var currentAccs = new HashSet<long> { 2026L };
-    var step = 0;
+    IEnumerable<Range> currentRanges = new List<Range> { new(2026L, 2026L) };
+
     foreach (var instruction in input)
     {
-      var nextAccs = new HashSet<long>();
-      var reversedOp = ParseReverseInstruction(instruction);
-      foreach (var acc in currentAccs)
+      var nextRanges = new List<Range>();
+
+      var reversedOp = RangeParseReversedInstruction(instruction);
+      foreach (var range in currentRanges)
       {
-        nextAccs.UnionWith(reversedOp(acc));
+        nextRanges.AddRange(reversedOp(range));
       }
 
-      currentAccs = nextAccs;
-      D($"S: {step} | C: {nextAccs.Count}", force: true);
-      step++;
+      currentRanges = Range.MergeRanges([.. nextRanges]);
     }
 
-    return currentAccs.Count.ToString();
+    return currentRanges.Sum(range => range.Size).ToString();
   }
-
+  
   private static Func<long, long> ParseInstruction(string instruction)
   {
     var sides = instruction.Split(" if ");
@@ -74,6 +73,68 @@ public class Day11Problems : Problems
     }
 
     return i => testAcc(i) ? operate(i) : i;
+  }
+
+  public static Func<Range, Range[]> RangeParseReversedInstruction(string instruction)
+  {
+    if (!instruction.Contains(" if "))
+    {
+      return r => 
+        [new(ParseReverseInstruction(instruction)(r.Min).First(), ParseReverseInstruction(instruction)(r.Max).First())];
+    }
+    
+    var sides = instruction.Split(" if ");
+    var rawOp = sides[0];
+    var rawCond = sides[1];
+
+    var constant = StringUtils.ExtractLongsFromString(rawOp, true).First();
+    var test = StringUtils.ExtractLongsFromString(rawCond, true).First();
+
+    if (rawOp.Contains('+'))
+    {
+      return range =>
+      {
+        var splitRanges = Range.SplitRange(range, [test, constant + test]);
+        var result = new List<Range>();
+
+        foreach (var split in splitRanges)
+        {
+          var mins = ParseReverseInstruction(instruction)(split.Min);
+          var maxen = ParseReverseInstruction(instruction)(split.Max);
+
+          var i = 0;
+          foreach (var min in mins)
+          {
+            result.Add(new(min, maxen[i]));
+            i++;
+          }
+        }
+
+        return [.. Range.MergeRanges(result)];
+      };
+    }
+
+    return range =>
+    {
+      var splitRanges = Range.SplitRange(range, [constant - test - 1, test]);
+      var result = new List<Range>();
+
+      foreach (var split in splitRanges)
+      {
+        //this may not work if something gets reversed?
+        var mins = ParseReverseInstruction(instruction)(split.Min);
+        var maxen = ParseReverseInstruction(instruction)(split.Max);
+
+        var i = 0;
+        foreach (var min in mins)
+        {
+          result.Add(new(min, maxen[i]));
+          i++;
+        }
+      }
+
+      return [.. Range.MergeRanges(result)];
+    };
   }
 
   public static Func<long, long[]> ParseReverseInstruction(string instruction)

@@ -19,6 +19,8 @@ public readonly struct Range : IEquatable<Range>
     }
   }
 
+  public long Size => Max - Min + 1;
+
   public override string ToString() => $"{Min} -> {Max}";
 
   public bool Equals(Range other) => Min == other.Min && Max == other.Max;
@@ -31,9 +33,9 @@ public readonly struct Range : IEquatable<Range>
   
   public static bool operator !=(Range a, Range b) => !a.Equals(b);
 
-  public static IEnumerable<Range> MergeRanges(Range[] ranges)
+  public static IEnumerable<Range> MergeRanges(List<Range> ranges)
   {
-    if (ranges.Length == 0) yield break;
+    if (ranges.Count == 0) yield break;
     
     var sorted = ranges.OrderBy(r => r.Min).ToArray();
 
