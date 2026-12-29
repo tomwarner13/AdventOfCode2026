@@ -23,7 +23,8 @@ public class Day11Tests
   [TestCase("acc = acc + 5 if acc > 6", 2L, new [] { 2L })]
   public void ReverseInstructionParses(string input, long target, long[] expectedResult)
   {
-    var reverseInstr = Day11Problems.ParseReverseInstruction(input);
+    var parsedInput = new Day11Problems.Instruction(input);
+    var reverseInstr = Day11Problems.ParseReverseInstruction(parsedInput);
 
     var result = reverseInstr(target);
     

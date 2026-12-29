@@ -25,7 +25,8 @@ public class Day11Problems : Problems
     {
       var nextRanges = new List<Range>();
 
-      var reversedOp = RangeParseReversedInstruction(instruction);
+      var parsedInstr = new Instruction(instruction);
+      var reversedOp = RangeReversedInstruction(parsedInstr);
       foreach (var range in currentRanges)
       {
         nextRanges.AddRange(reversedOp(range));
@@ -75,27 +76,21 @@ public class Day11Problems : Problems
     return i => testAcc(i) ? operate(i) : i;
   }
 
-  private static Func<Range, Range[]> RangeParseReversedInstruction(string instruction)
+  private static Func<Range, Range[]> RangeReversedInstruction(Instruction instruction)
   {
-    if (!instruction.Contains(" if "))
+    if (instruction.TestType == TestType.None)
     {
       return r => 
         [new(ParseReverseInstruction(instruction)(r.Min).First(), ParseReverseInstruction(instruction)(r.Max).First())];
     }
-    
-    var sides = instruction.Split(" if ");
-    var rawOp = sides[0];
-    var rawCond = sides[1];
 
-    var constant = StringUtils.ExtractLongsFromString(rawOp, true).First();
-    var test = StringUtils.ExtractLongsFromString(rawCond, true).First();
-    var isGt = rawCond.Contains('>');
-
-    if (rawOp.Contains('+'))
+    if (instruction.Type == InstructionType.Plus)
     {
       return range =>
       {
-        long[] splits = isGt ? [test, constant + test] : [test - 1, constant + test - 1];
+        long[] splits = instruction.TestType == TestType.Gt ?
+          [instruction.Test, instruction.Constant + instruction.Test] :
+          [instruction.Test - 1, instruction.Constant + instruction.Test - 1];
         
         var splitRanges = Range.SplitRange(range, splits);
         var result = new List<Range>();
@@ -119,7 +114,9 @@ public class Day11Problems : Problems
 
     return range =>
     {
-      long[] splits = isGt ? [constant - test - 1, test] : [constant - test, test - 1];
+      long[] splits = instruction.TestType == TestType.Gt ?
+        [instruction.Constant - instruction.Test - 1, instruction.Test] :
+        [instruction.Constant - instruction.Test, instruction.Test - 1];
       
       var splitRanges = Range.SplitRange(range, splits);
       var result = new List<Range>();
@@ -142,37 +139,31 @@ public class Day11Problems : Problems
     };
   }
 
-  public static Func<long, long[]> ParseReverseInstruction(string instruction)
+  public static Func<long, long[]> ParseReverseInstruction(Instruction instruction)
   {
-    var sides = instruction.Split(" if ");
-    var operation = sides[0];
-    var adjustment = StringUtils.ExtractLongsFromString(operation, true).First();
-    
     Func<long, long> operate;
-    if (operation.Contains('+'))
+    if (instruction.Type == InstructionType.Plus)
     {
-      operate = i => i - adjustment;
+      operate = i => i - instruction.Constant;
     }
     else
     {
-      operate = i => adjustment - i;
+      operate = i => instruction.Constant - i;
     }
 
-    if (sides.Length == 1)
+    if (instruction.TestType == TestType.None)
     {
       return i => [operate(i)];
     }
     
-    var rawConditional = sides[1];
-    var comparer = StringUtils.ExtractLongsFromString(rawConditional, true).First();
     Func<long, bool> conditional;
-    if (rawConditional.Contains('<'))
+    if (instruction.TestType == TestType.Lt)
     {
-      conditional = i => i < comparer;
+      conditional = i => i < instruction.Test;
     }
     else
     {
-      conditional = i => i > comparer;
+      conditional = i => i > instruction.Test;
     }
 
     return i =>
@@ -206,4 +197,31 @@ public class Day11Problems : Problems
                                          acc = 4769 - acc if acc < 2385
                                          acc = acc + -359
                                          """;
+
+  public class Instruction
+  {
+    public readonly long Constant;
+    public readonly long Test;
+    public readonly InstructionType Type;
+    public readonly TestType TestType = TestType.None;
+
+    public Instruction(string raw)
+    {
+      var sides = raw.Split(" if ");
+      var operation = sides[0];
+      Constant = StringUtils.ExtractLongsFromString(operation, true).First();
+
+      Type = operation.Contains('+') ? InstructionType.Plus : InstructionType.Minus;
+
+      if (sides.Length == 1) return;
+
+      var test = sides[1];
+      TestType = test.Contains('>') ? TestType.Gt : TestType.Lt;
+      Test = StringUtils.ExtractLongsFromString(test, true).First();
+    }
+  }
+  
+  public enum InstructionType { Plus, Minus }
+  
+  public enum TestType { None, Gt, Lt }
 }
