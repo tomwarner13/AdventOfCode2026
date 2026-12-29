@@ -75,7 +75,7 @@ public class Day11Problems : Problems
     return i => testAcc(i) ? operate(i) : i;
   }
 
-  public static Func<Range, Range[]> RangeParseReversedInstruction(string instruction)
+  private static Func<Range, Range[]> RangeParseReversedInstruction(string instruction)
   {
     if (!instruction.Contains(" if "))
     {
@@ -89,12 +89,15 @@ public class Day11Problems : Problems
 
     var constant = StringUtils.ExtractLongsFromString(rawOp, true).First();
     var test = StringUtils.ExtractLongsFromString(rawCond, true).First();
+    var isGt = rawCond.Contains('>');
 
     if (rawOp.Contains('+'))
     {
       return range =>
       {
-        var splitRanges = Range.SplitRange(range, [test, constant + test]);
+        long[] splits = isGt ? [test, constant + test] : [test - 1, constant + test - 1];
+        
+        var splitRanges = Range.SplitRange(range, splits);
         var result = new List<Range>();
 
         foreach (var split in splitRanges)
@@ -116,7 +119,9 @@ public class Day11Problems : Problems
 
     return range =>
     {
-      var splitRanges = Range.SplitRange(range, [constant - test - 1, test]);
+      long[] splits = isGt ? [constant - test - 1, test] : [constant - test, test - 1];
+      
+      var splitRanges = Range.SplitRange(range, splits);
       var result = new List<Range>();
 
       foreach (var split in splitRanges)
