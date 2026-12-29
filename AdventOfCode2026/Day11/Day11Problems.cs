@@ -81,7 +81,7 @@ public class Day11Problems : Problems
     if (instruction.TestType == TestType.None)
     {
       return r => 
-        [new(ParseReverseInstruction(instruction)(r.Min).First(), ParseReverseInstruction(instruction)(r.Max).First())];
+        [new(ReversedInstruction(instruction)(r.Min).First(), ReversedInstruction(instruction)(r.Max).First())];
     }
 
     if (instruction.Type == InstructionType.Plus)
@@ -97,8 +97,8 @@ public class Day11Problems : Problems
 
         foreach (var split in splitRanges)
         {
-          var mins = ParseReverseInstruction(instruction)(split.Min);
-          var maxen = ParseReverseInstruction(instruction)(split.Max);
+          var mins = ReversedInstruction(instruction)(split.Min);
+          var maxen = ReversedInstruction(instruction)(split.Max);
 
           var i = 0;
           foreach (var min in mins)
@@ -124,8 +124,8 @@ public class Day11Problems : Problems
       foreach (var split in splitRanges)
       {
         //this may not work if something gets reversed?
-        var mins = ParseReverseInstruction(instruction)(split.Min);
-        var maxen = ParseReverseInstruction(instruction)(split.Max);
+        var mins = ReversedInstruction(instruction)(split.Min);
+        var maxen = ReversedInstruction(instruction)(split.Max);
 
         var i = 0;
         foreach (var min in mins)
@@ -139,7 +139,7 @@ public class Day11Problems : Problems
     };
   }
 
-  public static Func<long, long[]> ParseReverseInstruction(Instruction instruction)
+  public static Func<long, long[]> ReversedInstruction(Instruction instruction)
   {
     Func<long, long> operate;
     if (instruction.Type == InstructionType.Plus)

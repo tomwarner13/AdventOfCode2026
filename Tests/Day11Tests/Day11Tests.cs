@@ -24,7 +24,7 @@ public class Day11Tests
   public void ReverseInstructionParses(string input, long target, long[] expectedResult)
   {
     var parsedInput = new Day11Problems.Instruction(input);
-    var reverseInstr = Day11Problems.ParseReverseInstruction(parsedInput);
+    var reverseInstr = Day11Problems.ReversedInstruction(parsedInput);
 
     var result = reverseInstr(target);
     
